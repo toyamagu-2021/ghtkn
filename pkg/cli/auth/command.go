@@ -84,7 +84,7 @@ func action(ctx context.Context, logger *slogutil.Logger, args *Args) error {
 		return err //nolint:wrapcheck
 	}
 	inputGet.ConfigFilePath = p
-	skipAccountPicker, err := config.SkipAccountPicker(p)
+	skipAccountPicker, err := config.SkipAccountPicker()
 	if err != nil {
 		return err //nolint:wrapcheck
 	}

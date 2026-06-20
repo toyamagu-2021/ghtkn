@@ -7,7 +7,6 @@ import (
 	"strconv"
 
 	"github.com/suzuki-shunsuke/ghtkn-go-sdk/ghtkn"
-	"gopkg.in/yaml.v3"
 )
 
 // ResolvePath returns the configuration file path to use.
@@ -26,25 +25,15 @@ func ResolvePath(p string) (string, error) {
 }
 
 // SkipAccountPicker reports whether the device-flow URL should bypass GitHub's
-// account picker. GHTKN_SKIP_ACCOUNT_PICKER takes precedence over the setting
-// in the configuration file.
-func SkipAccountPicker(path string) (bool, error) {
-	if value, ok := os.LookupEnv("GHTKN_SKIP_ACCOUNT_PICKER"); ok {
-		enabled, err := strconv.ParseBool(value)
-		if err != nil {
-			return false, fmt.Errorf("parse GHTKN_SKIP_ACCOUNT_PICKER: %w", err)
-		}
-		return enabled, nil
+// account picker based on GHTKN_SKIP_ACCOUNT_PICKER.
+func SkipAccountPicker() (bool, error) {
+	value, ok := os.LookupEnv("GHTKN_SKIP_ACCOUNT_PICKER")
+	if !ok {
+		return false, nil
 	}
-	data, err := os.ReadFile(path)
+	enabled, err := strconv.ParseBool(value)
 	if err != nil {
-		return false, fmt.Errorf("read the configuration file: %w", err)
+		return false, fmt.Errorf("parse GHTKN_SKIP_ACCOUNT_PICKER: %w", err)
 	}
-	var cfg struct {
-		SkipAccountPicker bool `yaml:"skip_account_picker"`
-	}
-	if err := yaml.Unmarshal(data, &cfg); err != nil {
-		return false, fmt.Errorf("parse the configuration file: %w", err)
-	}
-	return cfg.SkipAccountPicker, nil
+	return enabled, nil
 }
