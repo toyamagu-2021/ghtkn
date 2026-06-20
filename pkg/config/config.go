@@ -3,8 +3,6 @@ package config
 
 import (
 	"fmt"
-	"os"
-	"strconv"
 
 	"github.com/suzuki-shunsuke/ghtkn-go-sdk/ghtkn"
 )
@@ -22,18 +20,4 @@ func ResolvePath(p string) (string, error) {
 		return "", fmt.Errorf("get the config path: %w", err)
 	}
 	return p, nil
-}
-
-// SkipAccountPicker reports whether the device-flow URL should bypass GitHub's
-// account picker based on GHTKN_SKIP_ACCOUNT_PICKER.
-func SkipAccountPicker() (bool, error) {
-	value, ok := os.LookupEnv("GHTKN_SKIP_ACCOUNT_PICKER")
-	if !ok {
-		return false, nil
-	}
-	enabled, err := strconv.ParseBool(value)
-	if err != nil {
-		return false, fmt.Errorf("parse GHTKN_SKIP_ACCOUNT_PICKER: %w", err)
-	}
-	return enabled, nil
 }

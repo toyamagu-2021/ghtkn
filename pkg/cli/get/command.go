@@ -25,11 +25,12 @@ import (
 type Args struct {
 	*flag.GlobalFlags
 
-	Format        string
-	MinExpiration string
-	AppName       string // positional argument for 'get' command
-	SubCommand    string // positional argument for 'git-credential' command (e.g., "get")
-	DeviceFlow    bool
+	Format            string
+	MinExpiration     string
+	AppName           string // positional argument for 'get' command
+	SubCommand        string // positional argument for 'git-credential' command (e.g., "get")
+	DeviceFlow        bool
+	SkipAccountPicker bool
 }
 
 // New creates either a 'get' or 'git-credential' command instance based on the isGitCredential flag.
@@ -71,6 +72,7 @@ func (r *runner) Command(logger *slogutil.Logger, args *Args) *cli.Command {
 				flag.LogLevel(&args.LogLevel),
 				flag.Config(&args.Config),
 				flag.MinExpiration(&args.MinExpiration),
+				flag.SkipAccountPicker(&args.SkipAccountPicker),
 			},
 			Arguments: []cli.Argument{
 				&cli.StringArg{
@@ -92,6 +94,7 @@ func (r *runner) Command(logger *slogutil.Logger, args *Args) *cli.Command {
 			flag.Format(&args.Format),
 			flag.MinExpiration(&args.MinExpiration),
 			flag.DeviceFlow(&args.DeviceFlow),
+			flag.SkipAccountPicker(&args.SkipAccountPicker),
 		},
 		Arguments: []cli.Argument{
 			&cli.StringArg{
@@ -121,7 +124,16 @@ func (r *runner) action(ctx context.Context, logger *slogutil.Logger, args *Args
 	}
 	inputGet.ConfigFilePath = args.Config
 
-	if !r.isGitCredential {
+	input, err := get.NewInput(args.SkipAccountPicker)
+	if err != nil {
+		return fmt.Errorf("create the controller input: %w", err)
+	}
+	if r.isGitCredential {
+		if err := r.handleGitCredential(ctx, logger.Logger, args.SubCommand, input, inputGet); err != nil {
+			return err
+		}
+	} else {
+		input.OutputFormat = args.Format
 		if args.AppName != "" {
 			inputGet.AppName = args.AppName
 		}
@@ -135,21 +147,6 @@ func (r *runner) action(ctx context.Context, logger *slogutil.Logger, args *Args
 		return err //nolint:wrapcheck
 	}
 	inputGet.ConfigFilePath = p
-	skipAccountPicker, err := config.SkipAccountPicker()
-	if err != nil {
-		return err //nolint:wrapcheck
-	}
-	input, err := get.NewInput(skipAccountPicker)
-	if err != nil {
-		return fmt.Errorf("create the controller input: %w", err)
-	}
-	if r.isGitCredential {
-		if err := r.handleGitCredential(ctx, logger.Logger, args.SubCommand, input, inputGet); err != nil {
-			return err
-		}
-	} else {
-		input.OutputFormat = args.Format
-	}
 	if err := input.Validate(); err != nil {
 		return err //nolint:wrapcheck
 	}

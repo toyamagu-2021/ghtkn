@@ -31,7 +31,8 @@ const alwaysRenewMinExpiration = 9 * time.Hour
 type Args struct {
 	*flag.GlobalFlags
 
-	AppName string // positional argument
+	AppName           string // positional argument
+	SkipAccountPicker bool
 }
 
 // New creates a new auth command instance with the provided logger.
@@ -49,6 +50,7 @@ func New(logger *slogutil.Logger, gFlags *flag.GlobalFlags) *cli.Command {
 		Flags: []cli.Flag{
 			flag.LogLevel(&args.LogLevel),
 			flag.Config(&args.Config),
+			flag.SkipAccountPicker(&args.SkipAccountPicker),
 		},
 		Arguments: []cli.Argument{
 			&cli.StringArg{
@@ -79,19 +81,15 @@ func action(ctx context.Context, logger *slogutil.Logger, args *Args) error {
 	enable := true
 	inputGet.EnableDeviceFlow = &enable
 
+	input, err := get.NewInput(args.SkipAccountPicker)
+	if err != nil {
+		return fmt.Errorf("create the controller input: %w", err)
+	}
 	p, err := config.ResolvePath(inputGet.ConfigFilePath)
 	if err != nil {
 		return err //nolint:wrapcheck
 	}
 	inputGet.ConfigFilePath = p
-	skipAccountPicker, err := config.SkipAccountPicker()
-	if err != nil {
-		return err //nolint:wrapcheck
-	}
-	input, err := get.NewInput(skipAccountPicker)
-	if err != nil {
-		return fmt.Errorf("create the controller input: %w", err)
-	}
 	if err := input.Validate(); err != nil {
 		return err //nolint:wrapcheck
 	}

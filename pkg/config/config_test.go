@@ -20,38 +20,6 @@ func TestResolvePath_explicit(t *testing.T) {
 	}
 }
 
-func TestSkipAccountPicker(t *testing.T) {
-	tests := []struct {
-		name    string
-		env     *string
-		want    bool
-		wantErr bool
-	}{
-		{name: "unset", want: false},
-		{name: "enabled", env: stringPtr("true"), want: true},
-		{name: "disabled", env: stringPtr("false"), want: false},
-		{name: "invalid value", env: stringPtr("invalid"), wantErr: true},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			if tt.env != nil {
-				t.Setenv("GHTKN_SKIP_ACCOUNT_PICKER", *tt.env)
-			}
-			got, err := config.SkipAccountPicker()
-			if (err != nil) != tt.wantErr {
-				t.Fatalf("SkipAccountPicker() error = %v, wantErr %v", err, tt.wantErr)
-			}
-			if got != tt.want {
-				t.Errorf("SkipAccountPicker() = %v, want %v", got, tt.want)
-			}
-		})
-	}
-}
-
-func stringPtr(value string) *string {
-	return &value
-}
-
 func TestResolvePath_default(t *testing.T) {
 	// GHTKN_CONFIG takes precedence in the SDK's default resolution, so setting
 	// it makes the fallback deterministic across platforms.
