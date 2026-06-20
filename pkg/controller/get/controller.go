@@ -43,10 +43,13 @@ type Input struct {
 
 // NewInput creates a new Input instance with default production values.
 // It sets up all necessary dependencies including file system, HTTP client, and keyring access.
-func NewInput() (*Input, error) {
+func NewInput(skipAccountPicker bool) (*Input, error) {
 	client, err := ghtkn.New()
 	if err != nil {
 		return nil, fmt.Errorf("create a ghtkn client: %w", err)
+	}
+	if skipAccountPicker {
+		client.SetBrowser(&skipAccountPickerBrowser{browser: &ghtkn.DefaultBrowser{}})
 	}
 	return &Input{
 		Stdout: os.Stdout,

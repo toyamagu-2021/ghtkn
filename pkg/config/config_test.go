@@ -1,6 +1,8 @@
 package config_test
 
 import (
+	"os"
+	"path/filepath"
 	"runtime"
 	"testing"
 
@@ -18,6 +20,43 @@ func TestResolvePath_explicit(t *testing.T) {
 	if got != path {
 		t.Errorf("ResolvePath() = %q, want %q", got, path)
 	}
+}
+
+func TestSkipAccountPicker(t *testing.T) {
+	tests := []struct {
+		name    string
+		config  string
+		env     *string
+		want    bool
+		wantErr bool
+	}{
+		{name: "configuration enables it", config: "skip_account_picker: true\n", want: true},
+		{name: "configuration disables it", config: "skip_account_picker: false\n", want: false},
+		{name: "environment overrides configuration", config: "skip_account_picker: false\n", env: stringPtr("true"), want: true},
+		{name: "invalid environment value", config: "skip_account_picker: true\n", env: stringPtr("invalid"), wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "ghtkn.yaml")
+			if err := os.WriteFile(path, []byte(tt.config), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if tt.env != nil {
+				t.Setenv("GHTKN_SKIP_ACCOUNT_PICKER", *tt.env)
+			}
+			got, err := config.SkipAccountPicker(path)
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("SkipAccountPicker() error = %v, wantErr %v", err, tt.wantErr)
+			}
+			if got != tt.want {
+				t.Errorf("SkipAccountPicker() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+func stringPtr(value string) *string {
+	return &value
 }
 
 func TestResolvePath_default(t *testing.T) {

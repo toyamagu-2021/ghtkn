@@ -19,7 +19,7 @@ func TestNew(t *testing.T) {
 func TestNewInput(t *testing.T) {
 	t.Parallel()
 
-	input, err := get.NewInput()
+	input, err := get.NewInput(false)
 	if err != nil {
 		t.Error(err)
 		return

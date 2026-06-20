@@ -121,16 +121,7 @@ func (r *runner) action(ctx context.Context, logger *slogutil.Logger, args *Args
 	}
 	inputGet.ConfigFilePath = args.Config
 
-	input, err := get.NewInput()
-	if err != nil {
-		return fmt.Errorf("create the controller input: %w", err)
-	}
-	if r.isGitCredential {
-		if err := r.handleGitCredential(ctx, logger.Logger, args.SubCommand, input, inputGet); err != nil {
-			return err
-		}
-	} else {
-		input.OutputFormat = args.Format
+	if !r.isGitCredential {
 		if args.AppName != "" {
 			inputGet.AppName = args.AppName
 		}
@@ -144,6 +135,21 @@ func (r *runner) action(ctx context.Context, logger *slogutil.Logger, args *Args
 		return err //nolint:wrapcheck
 	}
 	inputGet.ConfigFilePath = p
+	skipAccountPicker, err := config.SkipAccountPicker(p)
+	if err != nil {
+		return err //nolint:wrapcheck
+	}
+	input, err := get.NewInput(skipAccountPicker)
+	if err != nil {
+		return fmt.Errorf("create the controller input: %w", err)
+	}
+	if r.isGitCredential {
+		if err := r.handleGitCredential(ctx, logger.Logger, args.SubCommand, input, inputGet); err != nil {
+			return err
+		}
+	} else {
+		input.OutputFormat = args.Format
+	}
 	if err := input.Validate(); err != nil {
 		return err //nolint:wrapcheck
 	}

@@ -61,6 +61,16 @@ ghtkn get
 ```
 
 https://github.com/login/device will open in your browser, so enter the code displayed in the terminal and approve it.
+
+To bypass GitHub's account-picker step, set `skip_account_picker` in the configuration file or `GHTKN_SKIP_ACCOUNT_PICKER=true`. This uses GitHub's unofficial `skip_account_picker` query parameter.
+
+```yaml
+skip_account_picker: true
+```
+
+```sh
+export GHTKN_SKIP_ACCOUNT_PICKER=true
+```
 Then a user access token starting with `ghu_` is outputted.
 You can close the opened tab.
 

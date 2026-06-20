@@ -79,15 +79,19 @@ func action(ctx context.Context, logger *slogutil.Logger, args *Args) error {
 	enable := true
 	inputGet.EnableDeviceFlow = &enable
 
-	input, err := get.NewInput()
-	if err != nil {
-		return fmt.Errorf("create the controller input: %w", err)
-	}
 	p, err := config.ResolvePath(inputGet.ConfigFilePath)
 	if err != nil {
 		return err //nolint:wrapcheck
 	}
 	inputGet.ConfigFilePath = p
+	skipAccountPicker, err := config.SkipAccountPicker(p)
+	if err != nil {
+		return err //nolint:wrapcheck
+	}
+	input, err := get.NewInput(skipAccountPicker)
+	if err != nil {
+		return fmt.Errorf("create the controller input: %w", err)
+	}
 	if err := input.Validate(); err != nil {
 		return err //nolint:wrapcheck
 	}
